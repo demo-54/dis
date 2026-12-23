@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Vorschau</title>
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#17414f;font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#101418;padding:20px}form{background:#fff;width:100%;max-width:390px;padding:32px 28px;border-radius:20px}h1{font-size:24px;font-weight:400;margin:0 0 8px}p{margin:0 0 20px;color:#4b555c}input,button{width:100%;font:inherit;padding:13px 16px;border-radius:12px}input{border:1px solid #9aa8b1;margin-bottom:12px}input:focus{outline:2px solid #0580a4}button{border:0;background:#17414f;color:#fff;cursor:pointer}button:hover{background:#0580a4}#f{color:#b00020;margin:-2px 0 12px;font-size:16px}[hidden]{display:none!important}</style></head><body>
+<form hidden><h1>Vorschau</h1><p>Unverbindlicher Gestaltungsvorschlag, keine offizielle Website. Bitte geben Sie das Passwort ein.</p>
+<input type="password" id="p" autocomplete="off" autocapitalize="none" spellcheck="false" required aria-label="Passwort" aria-describedby="f"><div id="f" role="alert" hidden></div><button>Öffnen</button></form>
+<noscript><p style="color:#fff">Bitte aktivieren Sie JavaScript, um die Vorschau zu sehen.</p></noscript>
+<script>
+(() => {
+  const fm = document.querySelector('form'), f = document.getElementById('f'), dg = fm.querySelector('button'), ANAHTAR = 'vorschau-' + location.pathname;
+  const depo = { al() { try { return sessionStorage.getItem(ANAHTAR); } catch (e) { return null; } }, koy(v) { try { v ? sessionStorage.setItem(ANAHTAR, v) : sessionStorage.removeItem(ANAHTAR); } catch (e) {} } };
+  const de = (t) => { f.textContent = t; f.hidden = !t; }, hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join(''), coz16 = (s) => Uint8Array.from(s.match(/../g), (x) => parseInt(x, 16));
+  let veri; const indir = () => veri ||= fetch('veri.bin?v=5bafbc35').then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => { veri = null; throw new Error('ag'); });
+  const TIP = { css: 'text/css', js: 'text/javascript', webp: 'image/webp', svg: 'image/svg+xml', woff2: 'font/woff2' };
+  async function ac(ham) {
+    const b = await indir(), k = await crypto.subtle.importKey('raw', ham, 'AES-GCM', false, ['decrypt']);
+    let a; try { a = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(16, 28) }, k, b.slice(28)); } catch (e) { throw new Error('sifre'); }
+    const n = new DataView(a).getUint32(0), L = JSON.parse(new TextDecoder().decode(a.slice(4, 4 + n))), H = {}, U = {}; let y = 4 + n;
+    for (const [ad, boy] of L) { H[ad] = a.slice(y, y + boy); y += boy; }
+    const url = (ad, v) => U[ad] = URL.createObjectURL(new Blob([v || H[ad]], { type: TIP[ad.split('.').pop()] })), yazi = (ad) => new TextDecoder().decode(H[ad]);
+    for (const [ad] of L) if (!/\.(css|html)$/.test(ad)) url(ad);
+    for (const [ad] of L) if (/\.css$/.test(ad)) url(ad, yazi(ad).replace(/url\(["']?\.\.\/([^)"']+)["']?\)/g, (m, x) => `url(${U[x]})`));
+    const s = new URLSearchParams(location.search).get('s') || 'index', sf = H[s + '.html'] ? s : 'index';
+    let h = yazi(sf + '.html').replace(/<link rel="preload"[^>]*>/g, '').replace(/(src|href)="((?:css|js|img|fonts)\/[^"?]+)(?:\?[^"]*)?"/g, (m, o, x) => `${o}="${U[x] || x}"`);
+    h = h.replace(/href="([\w-]+)\.html(#[\w-]+)?"/g, (m, x, d) => `href="?s=${x}${d || ''}"`);
+    window.DOSYA = U; depo.koy(hex(ham)); const c = location.hash;
+    document.open(); document.write(h); document.close();
+    if (c) { const git = () => { const e = document.getElementById(decodeURIComponent(c.slice(1))); if (e) e.scrollIntoView({ behavior: 'instant' }); }; addEventListener('load', () => { git(); setTimeout(git, 250); }); }
+  }
+  async function dene(sifre) {
+    const b = await indir(), k = await crypto.subtle.importKey('raw', new TextEncoder().encode(sifre), 'PBKDF2', false, ['deriveBits']);
+    await ac(new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: b.slice(0, 16), iterations: 600000 }, k, 256)));
+  }
+  const goster = () => { fm.hidden = false; document.getElementById('p').focus(); };
+  if (!window.crypto || !crypto.subtle) { goster(); de('Bitte öffnen Sie die Seite mit https:// in einem aktuellen Browser.'); return; }
+  const hata = (e) => { dg.disabled = false; dg.textContent = 'Öffnen'; de(e.message === 'sifre' ? 'Das Passwort stimmt nicht.' : e.message === 'ag' ? 'Die Vorschau konnte nicht geladen werden. Bitte versuchen Sie es noch einmal.' : 'Die Vorschau konnte nicht geöffnet werden.'); };
+  fm.addEventListener('submit', (e) => { e.preventDefault(); de(''); dg.disabled = true; dg.textContent = 'Wird geöffnet …'; dene(document.getElementById('p').value.trim().toLowerCase()).catch(hata); });
+  const k = depo.al(); if (k) ac(coz16(k)).catch((e) => { if (e.message === 'sifre') depo.koy(null); goster(); if (e.message !== 'sifre') hata(e); }); else goster();
+})();
+</script></body></html>
