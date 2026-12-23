@@ -9,7 +9,7 @@
   const fm = document.querySelector('form'), f = document.getElementById('f'), dg = fm.querySelector('button'), ANAHTAR = 'vorschau-' + location.pathname;
   const depo = { al() { try { return sessionStorage.getItem(ANAHTAR); } catch (e) { return null; } }, koy(v) { try { v ? sessionStorage.setItem(ANAHTAR, v) : sessionStorage.removeItem(ANAHTAR); } catch (e) {} } };
   const de = (t) => { f.textContent = t; f.hidden = !t; }, hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join(''), coz16 = (s) => Uint8Array.from(s.match(/../g), (x) => parseInt(x, 16));
-  let veri; const indir = () => veri ||= fetch('veri.bin?v=5bafbc35').then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => { veri = null; throw new Error('ag'); });
+  let veri; const indir = () => veri ||= fetch('veri.bin?v=031ce32a').then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => { veri = null; throw new Error('ag'); });
   const TIP = { css: 'text/css', js: 'text/javascript', webp: 'image/webp', svg: 'image/svg+xml', woff2: 'font/woff2' };
   async function ac(ham) {
     const b = await indir(), k = await crypto.subtle.importKey('raw', ham, 'AES-GCM', false, ['decrypt']);
